@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Giraffe Shot: Full Page Screenshot - Capture & Edit",
+  "version": "1.1.0",
+  "description": "Capture an entire web page in one click, preview it, edit it and save it as PNG, JPG or PDF.",
+  "permissions": ["activeTab", "scripting"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    },
+    "default_title": "Giraffe Shot: Full Page Screenshot - Capture & Edit",
+    "default_popup": "popup.html"
+  }
+}

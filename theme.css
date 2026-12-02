@@ -1,0 +1,18 @@
+/* Project layer on top of brand/tokens/tokens.css and brand/components/components.css. */
+:root {
+  /* Ink labels on coral (5.2:1) instead of cream (3.0:1, fails WCAG AA at button size). */
+  --gs-color-on-primary: var(--gs-color-text);
+}
+/* Ember (hover) and coral-700 (pressed) take a white label: ink on Ember is only 3.1:1 (HANDOFF 1.1, section 1). */
+.gs-btn--primary:hover:not(:disabled), .gs-btn--primary:active:not(:disabled) { color: var(--gs-white); }
+[hidden] { display: none !important; }
+
+dialog.gs-dialog { margin: auto; color: var(--gs-color-text); }
+dialog.gs-dialog:not([open]) { display: none; } /* .gs-dialog's display: flex would otherwise show a closed dialog */
+dialog.gs-dialog::backdrop { background: color-mix(in srgb, var(--gs-color-text) 35%, transparent); }
+
+/* Inline SVG versions of the logo files, so the head of the meter can use currentColor. */
+.gs-card__head svg { width: 26px; height: 26px; }
+svg.gs-meter__head { display: block; width: 106px; height: 78px; }
+.gs-card .gs-btn--lg { width: 100%; }
+.gs-card__row { display: flex; justify-content: space-between; align-items: center; }

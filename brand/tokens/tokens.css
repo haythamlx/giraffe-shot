@@ -1,0 +1,65 @@
+/* Giraffe Shot design tokens. Version B: Coral & Cream. */
+:root {
+  /* Base palette: do not use directly in components */
+  --gs-coral-500: #FB5134;
+  --gs-coral-600: #C2331A;
+  --gs-coral-700: #9E2813;
+  --gs-peach-200: #FCD7C8;
+  --gs-cream-100: #FFF1EA;
+  --gs-paper-50: #FFF8F4;
+  --gs-ink-900: #1F1A18;
+  --gs-graphite-600: #5C504E;
+  --gs-line-200: #F0D9CF;
+  --gs-white: #FFFFFF;
+  --gs-green-600: #1F7A4D;
+  --gs-red-700: #A8071A;
+  --gs-red-100: #FBE5E2;
+  --gs-green-100: #E3F3EA;
+
+  /* Semantic colors: use these */
+  --gs-color-bg: var(--gs-paper-50); /* Popup and page background */
+  --gs-color-surface: var(--gs-white); /* Cards, inputs, secondary buttons */
+  --gs-color-surface-tint: var(--gs-peach-200); /* Selected and highlighted rows */
+  --gs-color-text: var(--gs-ink-900); /* Body and headings */
+  --gs-color-text-muted: var(--gs-graphite-600); /* Hints, captions */
+  --gs-color-link: var(--gs-coral-600); /* Links, ghost buttons */
+  --gs-color-primary: var(--gs-coral-500); /* Primary button, progress, active */
+  --gs-color-primary-hover: var(--gs-coral-600); /* Primary hover */
+  --gs-color-primary-pressed: var(--gs-coral-700); /* Primary pressed */
+  --gs-color-on-primary: var(--gs-cream-100); /* Text and icons on primary */
+  --gs-color-border: var(--gs-line-200); /* Borders and dividers */
+  --gs-color-focus: var(--gs-ink-900); /* Focus ring */
+  --gs-color-success: var(--gs-green-600); /* Saved, copied */
+  --gs-color-danger: var(--gs-red-700); /* Errors */
+  --gs-color-danger-tint: var(--gs-red-100); /* Discard hover */
+  --gs-color-success-tint: var(--gs-green-100); /* Feed the giraffe hover */
+  --gs-color-tooltip: var(--gs-ink-900); /* Tooltip background */
+
+  /* Type */
+  --gs-font-heading: "Bricolage Grotesque", system-ui, sans-serif;
+  --gs-font-body: "Inter", system-ui, sans-serif;
+  --gs-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --gs-text-display: 700 28px/32px var(--gs-font-heading);
+  --gs-text-title: 700 20px/26px var(--gs-font-heading);
+  --gs-text-body: 400 14px/20px var(--gs-font-body);
+  --gs-text-label: 600 14px/20px var(--gs-font-body);
+  --gs-text-button: 600 15px/20px var(--gs-font-body);
+  --gs-text-button-lg: 600 16px/20px var(--gs-font-body);
+  --gs-text-caption: 400 12px/16px var(--gs-font-body);
+  --gs-text-mono: 400 12px/16px var(--gs-font-mono);
+
+  /* Spacing */
+  --gs-space-1: 4px; --gs-space-2: 8px; --gs-space-3: 12px;
+  --gs-space-4: 16px; --gs-space-6: 24px; --gs-space-8: 32px;
+
+  /* Shape, elevation, size, motion */
+  --gs-radius-sm: 8px; --gs-radius-md: 12px; --gs-radius-lg: 16px; --gs-radius-pill: 999px;
+  --gs-shadow-popup: 0 12px 32px rgba(31, 26, 24, 0.18);
+  --gs-card-width: 320px;
+  --gs-control-height: 44px;
+  --gs-control-height-lg: 52px;
+  --gs-icon-size: 18px;
+  --gs-icon-size-solo: 20px;
+  --gs-icon-stroke: 1.7;
+  --gs-motion-fast: 120ms ease-out;
+}

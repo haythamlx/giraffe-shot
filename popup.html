@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Giraffe Shot</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="brand/tokens/tokens.css">
+<link rel="stylesheet" href="brand/components/components.css">
+<link rel="stylesheet" href="theme.css">
+<style>
+  /* The popup is the card: browser UI, so it never shows up in the captured frames. */
+  body { margin: 0; width: var(--gs-card-width); background: var(--gs-color-bg); }
+  .gs-card { border: 0; border-radius: 0; box-shadow: none; }
+  .gs-dialog { width: auto; border: 0; border-radius: 0; box-shadow: none; }
+</style>
+</head>
+<body>
+<section class="gs-card" id="progress" aria-label="Giraffe Shot is capturing this page">
+  <div class="gs-card__head"><img src="brand/logo/icon.svg" alt=""><span class="gs-wordmark">giraffe shot</span></div>
+  <div class="gs-progress">
+    <div class="gs-meter" id="meter" role="progressbar" aria-label="Capture progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <img class="gs-meter__head" src="brand/logo/meter-head.svg" alt=""><div class="gs-meter__neck"></div>
+    </div>
+    <div class="gs-progress__text" aria-live="polite"><div class="gs-progress__pct" id="pct">0%</div><div class="gs-progress__status" id="status">Stretching…</div><div class="gs-progress__sub" id="sub"></div></div>
+  </div>
+  <div class="gs-card__foot"><button type="button" class="gs-btn gs-btn--secondary" id="cancel">Cancel</button></div>
+</section>
+
+<section class="gs-card" id="error" role="alertdialog" aria-labelledby="err-title" aria-describedby="err-text" hidden>
+  <div class="gs-card__head"><img src="brand/logo/icon.svg" alt=""><span class="gs-wordmark">giraffe shot</span></div>
+  <div class="gs-card__body">
+    <div class="gs-alert"><strong id="err-title">This page can't be scrolled</strong><span id="err-text">The Giraffe isn't allowed to scroll this page, so it can't capture all of it. You can still capture what's on screen now.</span></div>
+    <button type="button" class="gs-btn gs-btn--primary gs-btn--lg" id="visible">Capture visible area only</button>
+    <div class="gs-card__row"><button type="button" class="gs-btn gs-btn--secondary" id="close">Close</button><button type="button" class="gs-link" id="report">Report a problem</button></div>
+  </div>
+</section>
+
+<form class="gs-dialog gs-form" id="report-form" aria-labelledby="gs-rep-title" hidden></form>
+
+<script src="report.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

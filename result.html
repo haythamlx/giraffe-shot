@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giraffe Shot</title>
+<link rel="icon" href="icons/icon-32.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="brand/tokens/tokens.css">
+<link rel="stylesheet" href="brand/components/components.css">
+<link rel="stylesheet" href="theme.css">
+<style>
+  :root { interpolate-size: allow-keywords; } /* lets the bar animate its height from 0 */
+  body { margin: 0; background: var(--gs-cream-100); font: var(--gs-text-body); color: var(--gs-color-text); }
+  .gs-stage { min-height: calc(100vh - 69px); box-sizing: border-box; align-items: flex-start; }
+  .gs-saved { font: var(--gs-text-label); color: var(--gs-color-success); }
+
+  /* Header plus the bar under it, sticky together (HANDOFF 1.1, sections 1 and 2) */
+  .gs-top { position: sticky; top: 0; z-index: 10; }
+  .gs-btn[aria-pressed="true"] { background: var(--gs-color-surface-tint); border-color: var(--gs-color-primary); }
+  /* Tooltips: on hover and on keyboard focus, but not when a mouse click hands focus back (e.g. Crop after Apply crop). */
+  .gs-tip-wrap:focus-within .gs-tip { opacity: 0; }
+  .gs-tip-wrap:hover .gs-tip, .gs-tip-wrap:has(:focus-visible) .gs-tip { opacity: 1; }
+  .gs-kbd { margin-left: 6px; padding: 1px 5px; border-radius: 4px; background: color-mix(in srgb, var(--gs-white) 18%, transparent); font: 500 11px/1.4 var(--gs-font-mono); }
+  .gs-modebar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; min-height: 64px; padding: 10px 24px; box-sizing: border-box;
+    background: var(--gs-color-bg); border-bottom: 1px solid var(--gs-color-border); box-shadow: 0 6px 16px color-mix(in srgb, var(--gs-color-text) 6%, transparent);
+    animation: gs-bar-open 180ms ease-out; }
+  @keyframes gs-bar-open { from { height: 0; min-height: 0; padding-block: 0; clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+  @media (prefers-reduced-motion: reduce) { .gs-modebar { animation: none; } }
+  .gs-mode { display: inline-flex; align-items: center; gap: 8px; margin-right: 6px; font: 600 14px/1 var(--gs-font-body); color: var(--gs-color-text-muted); }
+  .gs-mode::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--gs-color-primary); }
+  .gs-readout { font: 400 14px/1 var(--gs-font-mono); color: var(--gs-color-text); white-space: nowrap; }
+
+  /* Segmented control: crop shape, page info position */
+  .gs-seg { display: inline-flex; padding: 4px; gap: 2px; border-radius: var(--gs-radius-md); background: var(--gs-cream-100); }
+  .gs-seg button { min-width: 44px; height: 44px; padding: 0 14px; border: 0; border-radius: var(--gs-radius-sm); background: transparent;
+    color: var(--gs-color-text-muted); font: 600 14px/1 var(--gs-font-body); cursor: pointer; }
+  .gs-seg button[aria-checked="true"] { background: var(--gs-color-surface); color: var(--gs-color-text); box-shadow: 0 1px 3px color-mix(in srgb, var(--gs-color-text) 14%, transparent); }
+  .gs-seg button:focus-visible { outline: 2px solid var(--gs-color-focus); outline-offset: 2px; }
+
+  /* Menus: Shape, Color, Page info */
+  .gs-menu-wrap { position: relative; }
+  .gs-tool .gs-caret { width: 14px; height: 14px; margin-left: -2px; }
+  .gs-menu { position: absolute; left: 0; top: calc(100% + 6px); min-width: 190px; padding: 4px; display: flex; flex-direction: column; z-index: 20;
+    background: var(--gs-color-surface); border: 1px solid var(--gs-color-border); border-radius: var(--gs-radius-md); box-shadow: var(--gs-shadow-popup); }
+  .gs-menu[hidden] { display: none; }
+  .gs-menu .gs-tool { border-color: transparent; justify-content: flex-start; width: 100%; }
+  .gs-menu .gs-tool:hover { background: var(--gs-color-surface-tint); }
+  .gs-menu .gs-tool:focus-visible { outline-offset: -2px; } /* inside the item, so the next item can't paint over it */
+  .gs-menu__title { padding: 10px 12px 6px; font: 600 13px/1.2 var(--gs-font-body); color: var(--gs-color-text-muted); }
+  .gs-menu__rule { height: 1px; margin: 6px 8px; background: var(--gs-color-border); border: 0; }
+  .gs-dot { width: 22px; height: 22px; border-radius: 50%; background: var(--gs-mark); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gs-color-text) 18%, transparent); }
+
+  /* Color menu (section 5) */
+  .gs-color-menu { width: 216px; padding: 4px 8px 8px; }
+  .gs-swatches { display: grid; grid-template-columns: repeat(4, 44px); justify-content: space-between; padding: 0 4px; }
+  .gs-swatch { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; display: grid; place-items: center; cursor: pointer; }
+  .gs-swatch span { width: 30px; height: 30px; border-radius: 50%; background: var(--gs-mark); display: grid; place-items: center; box-sizing: border-box; }
+  .gs-swatch[data-light] span { border: 1px solid var(--gs-color-border); }
+  .gs-swatch[aria-checked="true"] span { box-shadow: 0 0 0 2px var(--gs-color-surface), 0 0 0 4px var(--gs-color-text); }
+  .gs-swatch svg { width: 16px; height: 16px; visibility: hidden; }
+  .gs-swatch[aria-checked="true"] svg { visibility: visible; }
+  .gs-swatch:focus-visible { outline: 2px solid var(--gs-color-focus); outline-offset: 0; }
+  .gs-custom-btn .gs-wheel { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+    background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red); }
+  .gs-custom-btn .gs-wheel svg { width: 14px; height: 14px; padding: 1px; border-radius: 50%; background: var(--gs-color-surface); }
+  .gs-picker { display: flex; flex-direction: column; gap: 12px; padding: 4px 4px 0; }
+  .gs-picker__head { display: flex; justify-content: space-between; align-items: center; font: 600 14px/1 var(--gs-font-body); }
+  .gs-sv { position: relative; height: 140px; border-radius: var(--gs-radius-sm); touch-action: none; cursor: crosshair;
+    background: linear-gradient(to top, black, transparent), linear-gradient(to right, white, hsl(var(--gs-hue) 100% 50%)); } /* colour maths, not UI colours */
+  .gs-sv:focus-visible { outline: 2px solid var(--gs-color-focus); outline-offset: 2px; }
+  .gs-sv i { position: absolute; width: 14px; height: 14px; margin: -9px 0 0 -9px; border: 2px solid white; border-radius: 50%; box-shadow: 0 0 0 1px color-mix(in srgb, black 40%, transparent); pointer-events: none; }
+  .gs-hue { width: 100%; height: 44px; margin: 0; background: transparent; appearance: none; cursor: pointer; }
+  .gs-hue::-webkit-slider-runnable-track { height: 14px; border-radius: 7px; background: linear-gradient(to right, red, yellow, lime, cyan, blue, magenta, red); }
+  .gs-hue::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; margin-top: -3px; border-radius: 50%; border: 3px solid white; background: hsl(var(--gs-hue) 100% 50%); box-shadow: 0 0 0 1px color-mix(in srgb, black 30%, transparent); }
+  .gs-hue:focus-visible { outline: 2px solid var(--gs-color-focus); outline-offset: 2px; border-radius: 8px; }
+  .gs-hex { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border: 1px solid var(--gs-color-text); border-radius: var(--gs-radius-md); }
+  .gs-hex span { font: 500 13px/1 var(--gs-font-body); color: var(--gs-color-text-muted); }
+  .gs-hex input { flex: 1; min-width: 0; border: 0; padding: 0; background: transparent; font: 400 15px/1 var(--gs-font-mono); color: var(--gs-color-text); text-transform: uppercase; }
+  .gs-hex:focus-within { outline: 2px solid var(--gs-color-focus); outline-offset: 2px; }
+  .gs-hex input:focus { outline: none; }
+
+  /* Page info menu (section 6) */
+  .gs-info-menu { width: 400px; padding: 4px 12px 12px; box-sizing: border-box; }
+  .gs-check { display: flex; align-items: flex-start; gap: 14px; padding: 8px 4px; cursor: pointer; }
+  .gs-check input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--gs-color-text); flex-shrink: 0; cursor: pointer; }
+  .gs-check input:focus-visible { outline: 2px solid var(--gs-color-focus); outline-offset: 2px; }
+  .gs-check b { display: block; font: 500 16px/1.3 var(--gs-font-body); }
+  .gs-check code { display: block; margin-top: 4px; font: 500 14px/1.35 var(--gs-font-mono); color: var(--gs-color-text-muted); white-space: pre; }
+  .gs-info-menu .gs-seg { display: flex; background: var(--gs-cream-100); }
+  .gs-info-menu .gs-seg button { flex: 1; }
+  .gs-info-menu p { margin: 12px 0 0; font: 400 14px/1.45 var(--gs-font-body); color: var(--gs-color-text-muted); }
+
+  /* The screenshot, with the page info strip above or below it */
+  .gs-shot { max-width: 100%; display: flex; flex-direction: column; background: var(--gs-white); border: 1px solid var(--gs-color-border); border-radius: 6px; overflow: hidden;
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--gs-color-text) 10%, transparent); }
+  .gs-shot canvas { display: block; width: 100%; }
+  .gs-edit-wrap { position: relative; max-width: 100%; }
+  .gs-stage .gs-edit-wrap img { display: block; border: 0; border-radius: 0; box-shadow: none; }
+  .gs-drawn { display: block; max-width: 100%; height: auto; } /* the Done/Apply result while its PNG is saved */
+  #layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; cursor: crosshair; touch-action: none; pointer-events: none; }
+  .gs-shot:has(#layer:not([hidden])) { overflow: visible; } /* crop handles sit on the image edge */
+  .gs-text-input { position: absolute; min-width: 160px; height: 36px; padding: 0 8px; border: 2px solid var(--gs-color-primary); border-radius: var(--gs-radius-sm);
+    background: var(--gs-color-surface); color: var(--gs-color-text); font: 600 20px/1 var(--gs-font-body); }
+  .gs-text-input:focus-visible { outline: 2px solid var(--gs-color-focus); outline-offset: 2px; }
+
+  /* Discard confirmation (section 7) */
+  .gs-btn--danger-fill { background: var(--gs-color-danger); color: var(--gs-white); }
+  .gs-btn--danger-fill:hover:not(:disabled) { background: color-mix(in srgb, var(--gs-color-danger) 85%, var(--gs-color-text)); }
+  #discard-dialog { width: 440px; }
+  #discard-dialog h2 { font: 700 22px/1.25 var(--gs-font-body); }
+  #discard-dialog p { margin: 0; font: 400 15px/1.5 var(--gs-font-body); color: var(--gs-color-text-muted); }
+</style>
+</head>
+<body>
+<div class="gs-top">
+<!-- Result header (APP 07): the same in every state -->
+<header class="gs-bar" id="view-bar">
+  <div class="gs-bubble-wrap">
+    <button type="button" class="gs-brand gs-brand-btn" id="logo" aria-label="Giraffe Shot. Show a giraffe fact"><img src="brand/logo/icon.svg" alt=""><span class="gs-wordmark">giraffe shot</span></button>
+    <div class="gs-bubble" id="bubble" role="status" hidden>
+      <div class="gs-bubble__kicker">DID YOU KNOW?</div>
+      <p class="gs-bubble__fact" id="fact"></p>
+      <div class="gs-bubble__foot"><span>Click the giraffe for another.</span><button type="button" class="gs-link" id="fact-close" style="color: var(--gs-color-text)">Got it</button></div>
+    </div>
+  </div>
+  <div class="gs-bar__actions">
+    <span class="gs-bar__label" id="saved-label" aria-live="polite">Download as</span>
+    <span class="gs-bar__actions" id="shot-actions" style="margin: 0">
+      <button type="button" class="gs-btn gs-btn--primary" id="png" aria-label="Download as PNG" disabled><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v9M6 9l4 4 4-4M4 16h12"/></svg>PNG</button>
+      <button type="button" class="gs-btn gs-btn--secondary" id="jpg" aria-label="Download as JPG" disabled><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v9M6 9l4 4 4-4M4 16h12"/></svg>JPG</button>
+      <button type="button" class="gs-btn gs-btn--secondary" id="pdf" aria-label="Download as PDF" disabled><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v9M6 9l4 4 4-4M4 16h12"/></svg>PDF</button>
+      <button type="button" class="gs-btn gs-btn--secondary" id="copy" aria-label="Copy image" disabled><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/></svg>Copy</button>
+      <span class="gs-divider" aria-hidden="true"></span>
+      <span class="gs-tip-wrap"><button type="button" class="gs-btn gs-btn--secondary gs-btn--icon" id="crop" aria-label="Crop" aria-pressed="false" aria-keyshortcuts="C" disabled><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v12h12M2 6h12v12"/></svg></button><span class="gs-tip" aria-hidden="true">Crop<kbd class="gs-kbd">C</kbd></span></span>
+      <span class="gs-tip-wrap"><button type="button" class="gs-btn gs-btn--secondary gs-btn--icon" id="edit" aria-label="Edit" aria-pressed="false" aria-keyshortcuts="E" disabled><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16l1-4 8-8 3 3-8 8-4 1zM11.5 5.5l3 3"/></svg></button><span class="gs-tip" aria-hidden="true">Edit<kbd class="gs-kbd">E</kbd></span></span>
+      <span class="gs-divider" aria-hidden="true"></span>
+      <span class="gs-tip-wrap"><button type="button" class="gs-btn gs-btn--danger gs-btn--icon" id="discard" aria-label="Discard"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10M9 9v5M11 9v5"/></svg></button><span class="gs-tip" aria-hidden="true">Discard</span></span>
+    </span>
+    <span class="gs-tip-wrap"><button type="button" class="gs-btn gs-btn--ghost gs-btn--icon" id="report" aria-label="Report a problem"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17V4M5 4h9l-2 3 2 3H5"/></svg></button><span class="gs-tip gs-tip--end" aria-hidden="true">Report a problem</span></span>
+  </div>
+</header>
+
+<!-- Crop bar (APP 07B) -->
+<div class="gs-modebar" id="crop-bar" role="toolbar" aria-label="Crop" hidden>
+  <span class="gs-mode">Cropping</span>
+  <div class="gs-seg" role="radiogroup" aria-label="Crop shape" id="crop-shapes">
+    <button type="button" role="radio" aria-checked="true" data-ratio="">Free</button>
+    <button type="button" role="radio" aria-checked="false" data-ratio="1">Square</button>
+    <button type="button" role="radio" aria-checked="false" data-ratio="1.3333333">4:3</button>
+    <button type="button" role="radio" aria-checked="false" data-ratio="1.7777778">16:9</button>
+  </div>
+  <span class="gs-readout" id="crop-size" aria-label="Output size"></span>
+  <button type="button" class="gs-btn gs-btn--ghost" id="crop-reset"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 9.5a5.5 5.5 0 1 0 1.8-4.1M4 3.5v3.5h3.5"/></svg>Reset</button>
+  <div class="gs-bar__actions">
+    <button type="button" class="gs-btn gs-btn--secondary" id="crop-cancel"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>Cancel</button>
+    <button type="button" class="gs-btn gs-btn--primary" id="crop-apply"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l4 4 8-8"/></svg>Apply crop</button>
+  </div>
+</div>
+
+<!-- Edit bar (APP 07A) -->
+<div class="gs-modebar" id="edit-bar" role="toolbar" aria-label="Edit" hidden>
+  <span class="gs-mode">Editing</span>
+  <div class="gs-tools" role="group" aria-label="Editing tools">
+    <div class="gs-menu-wrap">
+      <button type="button" class="gs-tool" aria-pressed="false" data-tool="box" id="shape" aria-label="Shape: Box" aria-haspopup="menu" aria-expanded="false" aria-controls="shape-menu"><span id="shape-icon" style="display: contents"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h12v10H4z"/></svg></span>Shape<svg class="gs-caret" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8l4 4 4-4"/></svg></button>
+      <div class="gs-menu" id="shape-menu" role="menu" aria-label="Shapes" hidden>
+        <button type="button" class="gs-tool" role="menuitemradio" aria-checked="true" data-shape="box"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h12v10H4z"/></svg>Box</button>
+        <button type="button" class="gs-tool" role="menuitemradio" aria-checked="false" data-shape="rbox"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="12" height="10" rx="3.5"/></svg>Rounded box</button>
+        <button type="button" class="gs-tool" role="menuitemradio" aria-checked="false" data-shape="ellipse"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/></svg>Circle</button>
+        <button type="button" class="gs-tool" role="menuitemradio" aria-checked="false" data-shape="arrow"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16L16 4M9 4h7v7"/></svg>Arrow</button>
+      </div>
+    </div>
+    <button type="button" class="gs-tool" aria-pressed="false" data-tool="text"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h10M10 5v11M8 16h4"/></svg>Text</button>
+    <button type="button" class="gs-tool" aria-pressed="false" data-tool="highlight"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17h6M8 13l7-8 2 2-7 8H8z"/></svg>Highlight</button>
+    <button type="button" class="gs-tool" aria-pressed="false" data-tool="blur"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3c3 4 5 6 5 9a5 5 0 0 1-10 0c0-3 2-5 5-9z"/></svg>Blur</button>
+    <div class="gs-menu-wrap">
+      <button type="button" class="gs-tool" id="color" aria-label="Color: Coral" aria-haspopup="dialog" aria-expanded="false" aria-controls="color-menu"><span class="gs-dot" id="color-dot"></span><svg class="gs-caret" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8l4 4 4-4"/></svg></button>
+      <div class="gs-menu gs-color-menu" id="color-menu" role="dialog" aria-labelledby="color-title" hidden>
+        <div class="gs-menu__title" id="color-title">Color for new marks</div>
+        <div class="gs-swatches" role="radiogroup" aria-labelledby="color-title" id="swatches"></div>
+        <hr class="gs-menu__rule">
+        <button type="button" class="gs-tool gs-custom-btn" id="custom-open" aria-controls="picker" style="border-color: transparent; justify-content: flex-start"><span class="gs-wheel"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 5v10M5 10h10"/></svg></span>Custom color…</button>
+        <div class="gs-picker" id="picker" hidden>
+          <div class="gs-picker__head">Custom color<span class="gs-dot" id="custom-dot"></span></div>
+          <div class="gs-sv" id="sv" tabindex="0" role="slider" aria-label="Saturation and brightness" aria-valuetext=""><i id="sv-thumb"></i></div>
+          <input type="range" class="gs-hue" id="hue" min="0" max="359" step="1" aria-label="Hue">
+          <label class="gs-hex"><span>HEX</span><input id="hex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Hex color"></label>
+        </div>
+      </div>
+    </div>
+  </div>
+  <span class="gs-divider" aria-hidden="true"></span>
+  <div class="gs-menu-wrap">
+    <button type="button" class="gs-tool" id="info" aria-pressed="false" aria-haspopup="dialog" aria-expanded="false" aria-controls="info-menu"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M3 12.5h14M6 14.3h3"/></svg>Page info<svg class="gs-caret" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8l4 4 4-4"/></svg></button>
+    <div class="gs-menu gs-info-menu" id="info-menu" role="dialog" aria-labelledby="info-title" hidden>
+      <div class="gs-menu__title" id="info-title">Add to the image</div>
+      <label class="gs-check"><input type="checkbox" id="info-url"><span><b>Page address</b><code id="info-url-text"></code></span></label>
+      <label class="gs-check"><input type="checkbox" id="info-time"><span><b>Date and time</b><code id="info-time-text"></code></span></label>
+      <hr class="gs-menu__rule">
+      <div class="gs-menu__title" id="info-where" style="padding-inline: 4px">Where</div>
+      <div class="gs-seg" role="radiogroup" aria-labelledby="info-where" id="info-place">
+        <button type="button" role="radio" aria-checked="true" data-place="top">Top</button>
+        <button type="button" role="radio" aria-checked="false" data-place="bottom">Bottom</button>
+      </div>
+      <p>A strip above or below the screenshot, never on top of it. For this screenshot only.</p>
+    </div>
+  </div>
+  <span class="gs-divider" aria-hidden="true"></span>
+  <span class="gs-tip-wrap"><button type="button" class="gs-btn gs-btn--ghost gs-btn--icon" id="undo" aria-label="Undo" disabled><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5L3 9l4 4M3 9h9a4 4 0 0 1 0 8h-2"/></svg></button><span class="gs-tip" aria-hidden="true">Undo<kbd class="gs-kbd" id="undo-key">⌘Z</kbd></span></span>
+  <span class="gs-tip-wrap"><button type="button" class="gs-btn gs-btn--ghost gs-btn--icon" id="redo" aria-label="Redo" disabled><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5l4 4-4 4M17 9H8a4 4 0 0 0 0 8h2"/></svg></button><span class="gs-tip" aria-hidden="true">Redo<kbd class="gs-kbd" id="redo-key">⇧⌘Z</kbd></span></span>
+  <div class="gs-bar__actions">
+    <button type="button" class="gs-btn gs-btn--secondary" id="cancel"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>Cancel</button>
+    <button type="button" class="gs-btn gs-btn--primary" id="done"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l4 4 8-8"/></svg>Done</button>
+  </div>
+</div>
+</div>
+
+<main class="gs-stage">
+  <div class="gs-shot" id="frame" hidden>
+    <canvas id="strip-top" aria-hidden="true" hidden></canvas>
+    <div class="gs-edit-wrap"><img id="shot" alt="Full page screenshot"><svg id="layer" role="img" aria-label="Your edits" hidden></svg></div>
+    <canvas id="strip-bottom" aria-hidden="true" hidden></canvas>
+  </div>
+  <section class="gs-card" id="error-card" role="alert" aria-labelledby="err-title" aria-describedby="err-text" hidden>
+    <div class="gs-card__body">
+      <div class="gs-alert"><strong id="err-title"></strong><span id="err-text"></span></div>
+      <div class="gs-card__row"><span></span><button type="button" class="gs-link" id="err-report">Report a problem</button></div>
+    </div>
+  </section>
+</main>
+
+<dialog class="gs-dialog gs-form" id="report-dialog" aria-labelledby="gs-rep-title"><form id="report-form" style="display: contents"></form></dialog>
+
+<dialog class="gs-dialog" id="discard-dialog" role="alertdialog" aria-labelledby="discard-title" aria-describedby="discard-text">
+  <h2 id="discard-title">Discard this screenshot?</h2>
+  <p id="discard-text">You haven't downloaded or copied it yet. The tab will close and the screenshot will be gone.</p>
+  <div class="gs-dialog__actions">
+    <button type="button" class="gs-btn gs-btn--secondary" id="discard-keep" autofocus>Keep it</button>
+    <button type="button" class="gs-btn gs-btn--danger-fill" id="discard-yes"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10M9 9v5M11 9v5"/></svg>Discard</button>
+  </div>
+</dialog>
+
+<script src="report.js"></script>
+<script type="module" src="result.js"></script>
+</body>
+</html>

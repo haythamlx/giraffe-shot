@@ -1,0 +1,114 @@
+/* Giraffe Shot components. Requires ../tokens/tokens.css */
+
+/* Buttons ------------------------------------------------------------ */
+.gs-btn { height: var(--gs-control-height); padding: 0 14px; border: 0; border-radius: var(--gs-radius-md);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: var(--gs-text-button);
+  cursor: pointer; transition: background var(--gs-motion-fast), border-color var(--gs-motion-fast), color var(--gs-motion-fast); box-sizing: border-box; }
+.gs-btn svg { width: var(--gs-icon-size); height: var(--gs-icon-size); flex-shrink: 0; }
+.gs-btn:focus-visible { outline: 2px solid var(--gs-color-focus); outline-offset: 2px; }
+.gs-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.gs-btn--lg { height: var(--gs-control-height-lg); padding: 0 18px; font: var(--gs-text-button-lg); }
+.gs-btn--primary { background: var(--gs-color-primary); color: var(--gs-color-on-primary); }
+.gs-btn--primary:hover:not(:disabled) { background: var(--gs-color-primary-hover); }
+.gs-btn--primary:active:not(:disabled) { background: var(--gs-color-primary-pressed); }
+.gs-btn--secondary { background: var(--gs-color-surface); color: var(--gs-color-text); border: 1px solid var(--gs-color-border); }
+.gs-btn--secondary:hover:not(:disabled) { background: var(--gs-color-bg); }
+.gs-btn--secondary:active:not(:disabled) { background: var(--gs-cream-100); }
+.gs-btn--ghost { background: transparent; color: var(--gs-color-text); }
+.gs-btn--ghost:hover:not(:disabled) { background: var(--gs-cream-100); }
+.gs-btn--ghost:active:not(:disabled) { background: var(--gs-color-surface-tint); }
+.gs-btn--danger { background: transparent; color: var(--gs-color-danger); }
+.gs-btn--danger:hover:not(:disabled) { background: var(--gs-color-danger-tint); }
+/* Icon only: always pair with aria-label and a .gs-tip */
+.gs-btn--icon { width: var(--gs-control-height); padding: 0; }
+.gs-btn--icon svg { width: var(--gs-icon-size-solo); height: var(--gs-icon-size-solo); }
+.gs-btn--icon.gs-btn--secondary:hover:not(:disabled) { background: var(--gs-cream-100); }
+.gs-btn--icon.gs-btn--danger { border: 1px solid var(--gs-color-border); background: var(--gs-color-surface); }
+.gs-btn--icon.gs-btn--danger:hover:not(:disabled) { background: var(--gs-color-danger-tint); border-color: var(--gs-color-danger); }
+.gs-btn--leaf:hover:not(:disabled) { background: var(--gs-color-success-tint); color: var(--gs-color-success); }
+/* Text link inside cards */
+.gs-link { height: var(--gs-control-height); padding: 0 6px; border: 0; background: transparent; color: var(--gs-color-link);
+  font: 600 13px/1 var(--gs-font-body); text-decoration: underline; cursor: pointer; }
+.gs-link:focus-visible { outline: 2px solid var(--gs-color-focus); outline-offset: 2px; }
+
+/* Tooltip: wrap the button in .gs-tip-wrap and add <span class="gs-tip" aria-hidden="true">Label</span> */
+.gs-tip-wrap { position: relative; display: inline-flex; }
+.gs-tip { position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); padding: 6px 10px; border-radius: var(--gs-radius-sm);
+  background: var(--gs-color-tooltip); color: var(--gs-white); font: 500 12.5px/1.2 var(--gs-font-body); white-space: nowrap;
+  opacity: 0; pointer-events: none; transition: opacity var(--gs-motion-fast); z-index: 10; }
+.gs-tip::before { content: ""; position: absolute; top: -4px; left: 50%; margin-left: -4px; width: 8px; height: 8px; background: var(--gs-color-tooltip); transform: rotate(45deg); }
+.gs-tip--end { left: auto; right: 0; transform: none; }
+.gs-tip--end::before { left: auto; right: 16px; margin-left: 0; }
+.gs-tip-wrap:hover .gs-tip, .gs-tip-wrap:focus-within .gs-tip { opacity: 1; transition-delay: 300ms; }
+
+/* Result tab header and edit toolbar ---------------------------------- */
+.gs-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 24px; background: var(--gs-white); border-bottom: 1px solid var(--gs-color-border); }
+.gs-bar__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-left: auto; }
+.gs-bar__label { font: 600 13px/1 var(--gs-font-body); color: var(--gs-color-text-muted); }
+.gs-divider { width: 1px; height: 28px; background: var(--gs-color-border); }
+.gs-brand { display: flex; align-items: center; gap: 10px; }
+.gs-brand img { width: 32px; height: 32px; }
+.gs-wordmark { font: 700 20px/1 var(--gs-font-heading); letter-spacing: -0.04em; text-transform: lowercase; color: var(--gs-color-text); }
+.gs-brand-btn { border: 0; background: transparent; padding: 0; height: var(--gs-control-height); cursor: pointer; }
+.gs-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.gs-tool { height: var(--gs-control-height); padding: 0 12px; border-radius: var(--gs-radius-md); border: 1px solid var(--gs-color-border); background: var(--gs-color-surface);
+  color: var(--gs-color-text); display: inline-flex; align-items: center; gap: 7px; font: 600 14px/1 var(--gs-font-body); cursor: pointer; }
+.gs-tool svg { width: var(--gs-icon-size); height: var(--gs-icon-size); }
+.gs-tool[aria-pressed="true"] { background: var(--gs-color-surface-tint); border-color: var(--gs-color-primary); }
+.gs-tool:focus-visible { outline: 2px solid var(--gs-color-focus); outline-offset: 2px; }
+.gs-stage { background: var(--gs-cream-100); padding: 32px 24px; display: flex; justify-content: center; }
+.gs-stage img { max-width: 100%; background: var(--gs-white); border: 1px solid var(--gs-color-border); border-radius: 6px; box-shadow: 0 8px 24px rgba(31, 26, 24, 0.10); }
+
+/* Cards: progress and error (injected into the captured page) ---------- */
+.gs-card { width: var(--gs-card-width); background: var(--gs-color-bg); color: var(--gs-color-text); border: 1px solid var(--gs-color-border);
+  border-radius: var(--gs-radius-lg); box-shadow: var(--gs-shadow-popup); font: var(--gs-text-body); overflow: hidden; box-sizing: border-box; }
+.gs-card__head { display: flex; align-items: center; gap: 10px; padding: 14px 16px 0; }
+.gs-card__head img { width: 26px; height: 26px; }
+.gs-card__head .gs-wordmark { font-size: 18px; }
+.gs-card__body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.gs-card__foot { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-top: 1px solid var(--gs-color-border); background: var(--gs-white); }
+.gs-progress { display: flex; gap: 12px; align-items: flex-end; padding: 6px 16px 0; height: 196px; }
+.gs-progress__pct { font: 700 44px/1 var(--gs-font-heading); letter-spacing: -0.03em; }
+.gs-progress__status { font: 600 14px/1.3 var(--gs-font-body); }
+.gs-progress__sub { font: var(--gs-text-mono); color: var(--gs-color-text-muted); }
+.gs-progress__text { display: flex; flex-direction: column; gap: 6px; padding-bottom: 14px; min-width: 0; }
+
+/* Giraffe meter: head image + growing neck. Set --gs-meter-progress from 0 to 1. */
+.gs-meter { --gs-meter-progress: 0; width: 106px; height: 186px; display: flex; flex-direction: column; justify-content: flex-end; color: var(--gs-color-primary); flex-shrink: 0; }
+.gs-meter__head { display: block; width: 106px; height: 78px; color: inherit; }
+.gs-meter__neck { margin-left: 22.7px; width: 29.7px; height: calc(7px + var(--gs-meter-progress) * 101px); background-color: currentColor;
+  transition: height 300ms ease-out; background-image: radial-gradient(4.7px 6.1px at 10.4px 12.2px, var(--gs-color-bg) 98%, transparent 100%),
+  radial-gradient(4.7px 6.1px at 20.5px 28.8px, var(--gs-color-bg) 98%, transparent 100%); background-size: 29.7px 33.1px; background-repeat: repeat-y; }
+
+/* Alert ---------------------------------------------------------------- */
+.gs-alert { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: var(--gs-radius-md); background: var(--gs-white);
+  border: 1px solid var(--gs-color-border); border-left: 4px solid var(--gs-color-danger); }
+.gs-alert strong { font: 600 15px/1.3 var(--gs-font-body); }
+.gs-alert span { font: 400 13px/1.45 var(--gs-font-body); color: var(--gs-color-text-muted); }
+
+/* Report dialog and form controls ---------------------------------------- */
+.gs-dialog { width: 380px; padding: 18px; display: flex; flex-direction: column; gap: 14px; background: var(--gs-color-bg); border: 1px solid var(--gs-color-border);
+  border-radius: var(--gs-radius-lg); box-shadow: var(--gs-shadow-popup); box-sizing: border-box; }
+.gs-dialog h2 { margin: 0; font: 700 22px/1.2 var(--gs-font-heading); }
+.gs-dialog__actions { display: flex; justify-content: flex-end; gap: 10px; }
+.gs-form fieldset { border: 0; margin: 0; padding: 0; }
+.gs-form legend, .gs-form .gs-label { font: 600 13px/18px var(--gs-font-body); padding-bottom: 4px; }
+.gs-choice { display: flex; align-items: center; gap: 10px; min-height: 36px; font: var(--gs-text-body); }
+.gs-choice input { width: 18px; height: 18px; margin: 0; accent-color: var(--gs-color-primary); }
+.gs-form textarea { width: 100%; border: 1px solid var(--gs-color-border); border-radius: var(--gs-radius-md); background: var(--gs-color-surface);
+  padding: 10px 12px; font: var(--gs-text-body); color: var(--gs-color-text); resize: vertical; box-sizing: border-box; }
+.gs-form textarea:focus-visible, .gs-choice input:focus-visible { outline: 2px solid var(--gs-color-focus); outline-offset: 2px; }
+
+/* Did you know? bubble (easter egg on the result tab logo) ------------------ */
+.gs-bubble-wrap { position: relative; }
+.gs-bubble { position: absolute; left: 0; top: calc(100% + 10px); width: 290px; padding: 14px 16px 8px; border-radius: 14px; background: var(--gs-color-surface-tint);
+  box-shadow: var(--gs-shadow-popup); z-index: 20; }
+.gs-bubble::before { content: ""; position: absolute; left: 10px; top: -6px; width: 14px; height: 14px; background: inherit; transform: rotate(45deg); border-radius: 2px; }
+.gs-bubble__kicker { font: 500 11px/1 var(--gs-font-mono); letter-spacing: 0.04em; }
+.gs-bubble__fact { font: 400 15px/1.45 var(--gs-font-body); margin: 6px 0; }
+.gs-bubble__foot { display: flex; justify-content: space-between; align-items: center; font: var(--gs-text-caption); color: var(--gs-color-text-muted); }
+.gs-bubble[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gs-btn, .gs-tip, .gs-meter__neck { transition: none; }
+}

@@ -1,0 +1,21 @@
+.DS_Store
+node_modules/
+
+# Kept private
+dist/
+store/
+docs/
+CLAUDE.md
+
+# brand/: only the files the extension loads at runtime are public
+brand/*
+!brand/tokens/
+brand/tokens/*
+!brand/tokens/tokens.css
+!brand/components/
+brand/components/*
+!brand/components/components.css
+!brand/logo/
+brand/logo/*
+!brand/logo/icon.svg
+!brand/logo/meter-head.svg
