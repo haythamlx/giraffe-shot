@@ -19,3 +19,4 @@ brand/components/*
 brand/logo/*
 !brand/logo/icon.svg
 !brand/logo/meter-head.svg
+test/out/

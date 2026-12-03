@@ -1,0 +1,14 @@
+<!doctype html><!-- Expect: an app panel with bars kept in place by script: "Home" bar and "Sources" card once at the top, "Ask a follow-up" once at the bottom, cards 0-17 all present. -->
+<html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box} html,body{margin:0;height:100%;overflow:hidden;font:16px/1.6 system-ui,sans-serif;color:#222;background:#f6f7f9}
+.app{display:grid;grid-template-columns:200px 1fr;height:100vh} nav{background:#fff;border-right:1px solid #ddd;padding:16px}
+.scroller{position:relative;overflow-y:auto;height:100vh}
+.home{position:absolute;left:0;right:0;top:0;height:56px;background:#f6f7f9;border-bottom:1px solid #ccc;padding:14px 40px;font-size:20px;z-index:2}
+.content{padding:80px 300px 140px 40px} .card{background:#fff;border:1px solid #ddd;border-radius:8px;padding:16px;margin-bottom:16px}
+.side{position:absolute;right:20px;top:70px;width:250px;background:#fff;border:1px solid #ccc;border-radius:10px;padding:12px;z-index:2}
+.ask{position:absolute;left:40px;right:300px;height:70px;background:#fff;border:1px solid #bbb;border-radius:16px;padding:20px;color:#777;z-index:2}
+</style></head><body><div class="app"><nav>Nav<br>Reports<br>Explore</nav><div class="scroller" id="s">
+<div class="home" id="home">Home</div><div class="side" id="side">Sources<br>tradingeconomics<br>investing</div><div class="ask" id="ask">Ask a follow-up</div>
+<div class="content" id="c"></div></div></div>
+<script>for(let i=0;i<18;i++)c.insertAdjacentHTML('beforeend',`<div class="card"><b>Card ${i}</b><br>Gold rose about 2% on Monday. Traders dialled back expectations. Line two of card ${i} so it wraps.</div>`);
+const place=()=>{const t=s.scrollTop;home.style.transform=`translateY(${t}px)`;side.style.transform=`translateY(${t}px)`;ask.style.top=(t+s.clientHeight-90)+'px'};s.addEventListener('scroll',place);place();</script></body></html>

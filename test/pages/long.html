@@ -1,0 +1,8 @@
+<!doctype html><!-- Expect: the sticky header once at the top; the pink CHAT button (a small floating button) once, at the very end; bands 0-24 all present. -->
+<html><head><meta name="viewport" content="width=device-width"><style>
+body{margin:0;font:28px sans-serif} header{position:sticky;top:0;background:#111;color:#ff0;padding:20px;z-index:9}
+.b{height:200px;display:flex;align-items:center;padding-left:40px;box-sizing:border-box}
+#chat{position:fixed;right:20px;bottom:20px;width:120px;height:60px;background:#f0f;color:#fff}
+</style></head><body><header>STICKY HEADER</header><div id="bands"></div><div id="chat">CHAT</div><script>
+for(let i=0;i<25;i++){const d=document.createElement('div');d.className='b';d.style.background=`hsl(${i*47%360} 70% 60%)`;d.textContent='Band '+i;bands.append(d)}
+</script></body></html>

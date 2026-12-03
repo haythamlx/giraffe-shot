@@ -1,0 +1,3 @@
+<!doctype html><!-- Expect: the bottom navigation appears once, at the very end. -->
+<html><head><meta charset="utf-8"><style>body{margin:0;font:18px/1.5 system-ui,sans-serif;color:#222} .row{margin:0;padding:16px 40px;border-bottom:1px solid #ddd} .row:nth-child(odd){background:#f3f6fa}</style></head><body><div id="c" style="padding-bottom:70px"></div><script>for(let i=0;i<30;i++)document.getElementById("c").insertAdjacentHTML("beforeend",`<p class="row">Row ${i}: content that should be fully visible in the capture.</p>`)</script>
+<nav style="position:fixed;left:0;right:0;bottom:0;height:60px;background:#334;color:#fff;display:flex;justify-content:space-around;align-items:center">Home Search Profile</nav></body></html>

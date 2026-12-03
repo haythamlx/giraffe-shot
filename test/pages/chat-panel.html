@@ -1,0 +1,13 @@
+<!doctype html><!-- Expect: a chat app scrolling an inner panel: every answer present, the "Ask anything" box and footnote once, at the very bottom. -->
+<html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box} html,body{margin:0;height:100%;overflow:hidden;font:17px/1.6 system-ui,sans-serif;background:#fff;color:#222}
+.app{display:grid;grid-template-columns:240px 1fr;height:100vh} aside{background:#f0f4f9;padding:20px} header{height:56px;display:flex;align-items:center;padding:0 24px;font-weight:600;border-bottom:1px solid #eee}
+main{position:relative;display:flex;flex-direction:column;height:100vh} .scroller{flex:1;overflow-y:auto;padding:24px 15% 180px}
+.msg{margin:0 0 22px} .user{background:#e9eef6;border-radius:18px;padding:10px 16px;margin-left:30%}
+.dock{position:absolute;left:0;right:0;bottom:0;padding:40px 15% 12px;background:linear-gradient(transparent,#fff 40%)}
+.box{border:1px solid #ccd;border-radius:28px;padding:16px 22px;background:#fff;box-shadow:0 2px 8px #0002;color:#667}
+.note{text-align:center;font-size:12px;color:#777;margin-top:8px}
+</style></head><body><div class="app"><aside>Chats<br>Giraffe facts<br>Long necks</aside><main><header>Chat app (panel)</header>
+<div class="scroller" id="s"></div>
+<div class="dock"><div class="box">Ask anything</div><div class="note">The assistant can make mistakes.</div></div></main></div>
+<script>for(let i=0;i<14;i++){s.insertAdjacentHTML('beforeend',`<p class="msg user">Question ${i}: tell me about giraffes, part ${i}?</p><p class="msg">Answer ${i}. Giraffes are the tallest land animals. Their necks hold seven vertebrae, each up to 25 cm long. They browse acacia leaves with a long blue-black tongue and sleep only a few minutes at a time. This is line two of answer ${i} so the text runs over more than one row.</p>`)}</script></body></html>

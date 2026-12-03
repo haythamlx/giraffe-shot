@@ -19,6 +19,7 @@ let held = null; // { tabId, blob }: the visible area of a page Chrome won't let
 const tell = msg => { try { popup?.postMessage(msg); } catch { popup = null; } };
 class Cancelled extends Error {}
 class CantScroll extends Error {}
+class Grew extends Error {} // content above the captured part grew (still loading), so the next screen jumped past a gap
 
 // --- functions injected into the page (each must be self-contained) ---
 
@@ -194,22 +195,42 @@ async function scrollAndSettle(y, i, last, imageWait) {
     set(node, 'visibility', 'hidden');
     set(node, 'opacity', '0'); // children can override visibility (a finished animation can), never a parent's opacity
   };
-  // Bottom bars are sorted once, while still visible: those touching the bottom edge go to the last screen.
+  // Bottom items are sorted once, while still visible, and go to the last screen: bars touching the bottom edge, and
+  // small floating buttons near it (chat, help). Anything starting in the top third (a full-height sidebar) doesn't count.
+  const bottomish = r => r.height > 0 && r.top > innerHeight / 3
+    && (r.bottom >= innerHeight - 24 || (r.bottom >= innerHeight - 120 && r.width <= 120 && r.height <= 120));
   const pinned = (window.__gsPinned ??= new Map());
   const atBottom = node => {
-    if (!pinned.has(node)) { const r = node.getBoundingClientRect(); pinned.set(node, !panel && r.height > 0 && r.bottom >= innerHeight - 24 && r.top > innerHeight / 3); }
+    if (!pinned.has(node)) pinned.set(node, !panel && bottomish(node.getBoundingClientRect()));
     return pinned.get(node);
+  };
+  // What a pinned element actually shows: itself, or, for a wrapper with no size of its own (a cookie banner built as
+  // a web component, a widget holding a top banner and a bottom button), each visible piece inside it, so every
+  // piece is sorted on its own.
+  const pieces = (node, depth = 0) => {
+    const r = node.getBoundingClientRect();
+    if (r.width * r.height > 0 || depth > 4) return [node];
+    return [...node.children, ...(node.shadowRoot?.children ?? [])].flatMap(child => pieces(child, depth + 1));
   };
   window.__gsRevealed ??= 0;
   // re-checked on every slice: many headers only turn fixed after the page scrolls, and content appears late
   for (const node of document.querySelectorAll('body *')) {
     const s = getComputedStyle(node);
     if (s.position === 'sticky') {
-      // stays where it sits in the page instead of following the scroll (same space in the layout, so nothing moves)
+      // stops following the scroll (same space in the layout, so nothing moves). On the first screen, where the page
+      // is at the top, it stays exactly where it shows there: a product box pinned to the bottom of the window would
+      // otherwise drop to its place in the flow, far down the page. Bottom bars still go back into the flow.
+      const seen = node.getBoundingClientRect();
       for (const [prop, value] of [['position', 'relative'], ['top', 'auto'], ['bottom', 'auto'], ['left', 'auto'], ['right', 'auto']]) set(node, prop, value);
+      if (i === 0 && !bottomish(seen)) {
+        const dy = seen.top - node.getBoundingClientRect().top;
+        if (Math.abs(dy) > 1) set(node, 'top', `${dy}px`);
+      }
     } else if (s.position === 'fixed') {
-      if (atBottom(node)) { if (last) unhide(node); else conceal(node); }
-      else if (hide) conceal(node);
+      for (const piece of pieces(node)) {
+        if (atBottom(piece)) { if (last) unhide(piece); else conceal(piece); }
+        else if (hide) conceal(piece);
+      }
     } else if (window.__gsRevealed < 300 && waitingText(node, s)) {
       set(node, 'opacity', '1');
       window.__gsRevealed++;
@@ -302,8 +323,19 @@ async function capture(tab) {
     await chrome.scripting.insertCSS({ target: { tabId }, css: STILL_CSS });
     m = await run(tabId, measure, true);
     if (m.framed) throw new CantScroll();
-    const image = stitcher(m);
-    await captureSlices(tab, m, image);
+    let image = stitcher(m);
+    try {
+      await captureSlices(tab, m, image, false);
+    } catch (err) {
+      if (!(err instanceof Grew)) throw err;
+      // A card still loading above grew mid-capture (LinkedIn job pages). Start again once, from the top, on the
+      // settled page, so the image has no blank strip.
+      await run(tabId, restore, m.scrollX, m.scrollY, m.panel?.scrollTop ?? 0);
+      await sleep(500);
+      m = await run(tabId, measure, true);
+      image = stitcher(m);
+      await captureSlices(tab, m, image, true);
+    }
     query = `id=${await saveShot({ blob: await image.finish(), hostname: hostname(tab), takenAt: Date.now() })}`;
   } catch (err) {
     if (err instanceof CantScroll) cantScroll = true;
@@ -320,7 +352,8 @@ async function capture(tab) {
   }
 }
 
-async function captureSlices(tab, m, image) {
+// retried: a second pass after Grew; it finishes even if the page grows again.
+async function captureSlices(tab, m, image, retried) {
   const step = m.panel?.height ?? m.viewHeight;
   const total = Math.max(1, Math.ceil((m.panel?.scrollHeight ?? m.scrollHeight) / step));
   tell({ progress: [0, total] });
@@ -333,6 +366,9 @@ async function captureSlices(tab, m, image) {
     if (hidden) throw new Error(STOPPED);
     if (i === 1 && top === 0) throw new CantScroll(); // taller than the screen, but the page won't move
     if (top <= lastTop) break; // page got shorter while capturing
+    // the browser kept the view steady while content above grew, so this screen landed more than a screen below the
+    // last one: the strip between would stay blank
+    if (!retried && lastTop >= 0 && top > lastTop + step + 2) throw new Grew();
     lastCapture = Date.now();
     const dataUrl = await captureScreen(tab.windowId).catch(err => err);
     // checked after capturing: a switch makes the capture fail or grab the other tab

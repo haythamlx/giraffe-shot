@@ -1,0 +1,5 @@
+<!doctype html><!-- Expect: the yellow promo banner shows on the first screen only; the round help button only at the end. -->
+<html><head><meta charset="utf-8"><style>body{margin:0;font:18px/1.5 system-ui,sans-serif;color:#222} .row{margin:0;padding:16px 40px;border-bottom:1px solid #ddd} .row:nth-child(odd){background:#f3f6fa}</style></head><body><div id="c" style="padding-top:60px"></div><script>for(let i=0;i<30;i++)document.getElementById("c").insertAdjacentHTML("beforeend",`<p class="row">Row ${i}: content that should be fully visible in the capture.</p>`)</script>
+<div id="widget" style="position:fixed;top:0;left:0;width:0;height:0">
+<div style="position:fixed;top:0;left:0;right:0;height:50px;background:#fd4;padding:12px 40px">Promo banner</div>
+<div style="position:fixed;right:24px;bottom:40px;width:60px;height:60px;border-radius:50%;background:#2a7;color:#fff;display:grid;place-items:center">Help</div></div></body></html>

@@ -1,0 +1,7 @@
+<!doctype html><!-- Expect: a chat app scrolling the whole page: the teal header on the first screen only, the "Ask a follow-up" bar once, at the very bottom. -->
+<html><head><meta charset="utf-8"><style>
+body{margin:0;font:17px/1.6 system-ui,sans-serif;color:#222} .wrap{max-width:760px;margin:0 auto;padding:24px 24px 160px}
+.user{background:#eee;border-radius:18px;padding:10px 16px;margin-left:30%} .bar{position:fixed;left:0;right:0;bottom:0;padding:16px;background:#fff;border-top:1px solid #ddd;text-align:center}
+.bar div{max-width:720px;margin:0 auto;border:1px solid #bbb;border-radius:24px;padding:14px;color:#777} .top{position:fixed;top:0;left:0;right:0;height:50px;background:#20808d;color:#fff;padding:12px 20px;box-sizing:border-box}
+</style></head><body><div class="top">Chat app (window) header</div><div class="wrap" id="w" style="padding-top:70px"></div><div class="bar"><div>Ask a follow-up</div></div>
+<script>for(let i=0;i<14;i++){w.insertAdjacentHTML('beforeend',`<p class="user">Question ${i}?</p><p>Answer ${i}. Giraffes are the tallest land animals, with seven neck vertebrae and a tongue up to 50 cm long. A second sentence makes this answer wrap onto more lines of text.</p>`)}</script></body></html>

@@ -1,0 +1,5 @@
+<!doctype html><!-- Expect: the product box sits beside the first photo on the first screen (as the page opens), not 2000 px down. -->
+<html><head><meta charset="utf-8"><style>body{margin:0;font:18px/1.5 system-ui,sans-serif;color:#222} .row{margin:0;padding:16px 40px;border-bottom:1px solid #ddd} .row:nth-child(odd){background:#f3f6fa}</style><style>.grid{display:grid;grid-template-columns:2fr 1fr;gap:24px;padding:24px}.photo{height:700px;background:linear-gradient(#cde,#9ab);margin-bottom:12px;display:grid;place-items:center;font-size:32px}
+.box{position:sticky;bottom:0;align-self:end;min-height:90vh;background:#fff;border:2px solid #c33;padding:20px}</style></head><body>
+<div class="grid"><div><div class="photo">Photo 1</div><div class="photo">Photo 2</div><div class="photo">Photo 3</div><div class="photo">Photo 4</div></div>
+<div class="box"><h2>Product box</h2><p>Price 195</p><p>Add to cart</p></div></div><div id="c"></div><script>for(let i=0;i<30;i++)document.getElementById("c").insertAdjacentHTML("beforeend",`<p class="row">Row ${i}: content that should be fully visible in the capture.</p>`)</script></body></html>

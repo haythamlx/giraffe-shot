@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Giraffe Shot: Full Page Screenshot - Capture & Edit",
-  "version": "1.1.0",
-  "description": "Capture an entire web page in one click, preview it, edit it and save it as PNG, JPG or PDF.",
+  "name": "Giraffe Shot: Full Page Screenshot & Editor",
+  "version": "1.1.1",
+  "description": "Full page screenshot in one click. Works on long ChatGPT, Claude and Gemini chats. Crop, annotate, blur, save as PNG, JPG or PDF.",
   "permissions": ["activeTab", "scripting"],
   "background": { "service_worker": "background.js", "type": "module" },
   "icons": {
@@ -16,7 +16,7 @@
       "16": "icons/icon-16.png",
       "32": "icons/icon-32.png"
     },
-    "default_title": "Giraffe Shot: Full Page Screenshot - Capture & Edit",
+    "default_title": "Giraffe Shot: Full Page Screenshot & Editor",
     "default_popup": "popup.html"
   }
 }

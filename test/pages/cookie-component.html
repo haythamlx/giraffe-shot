@@ -1,0 +1,4 @@
+<!doctype html><!-- Expect: the cookie bar appears once, at the very end of the capture; the first screen is clear. -->
+<html><head><meta charset="utf-8"><style>body{margin:0;font:18px/1.5 system-ui,sans-serif;color:#222} .row{margin:0;padding:16px 40px;border-bottom:1px solid #ddd} .row:nth-child(odd){background:#f3f6fa}</style></head><body><div id="c"></div><script>for(let i=0;i<30;i++)document.getElementById("c").insertAdjacentHTML("beforeend",`<p class="row">Row ${i}: content that should be fully visible in the capture.</p>`)</script>
+<cookie-bar style="position:fixed;inset:auto 0 0 0;display:block;height:0"></cookie-bar>
+<script>document.querySelector('cookie-bar').attachShadow({mode:'open'}).innerHTML='<div style="position:fixed;left:0;right:0;bottom:0;padding:20px;background:#222;color:#fff">This site uses cookies. [Accept]</div>'</script></body></html>

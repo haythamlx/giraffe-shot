@@ -394,13 +394,13 @@ async function openMode(next) {
     await showImage(original.src);
     mode = next;
     showBar(next);
+    fitView(); // Crop shows the whole image, Edit only the cropped part: switching between them must reset it
     if (next === 'crop') {
       editor.startCrop(({ w, h }) => { $('crop-size').textContent = `${w} × ${h} px`; }, cropStart());
       pickRatio($('crop-shapes').querySelector('[data-ratio=""]'));
       $('crop-apply').focus();
     } else {
       before = editor.shapes;
-      fitView();
       selectTool(null);
       editor.deselect();
       syncHistory();
