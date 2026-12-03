@@ -124,8 +124,9 @@ async function measure(full) {
         height: Math.min(best.clientHeight, m.viewHeight - top),
         scrollHeight: best.scrollHeight,
         scrollTop,
-        // fills the space beside the stretched panel
-        bg: [document.body, el].map(n => getComputedStyle(n).backgroundColor).find(c => c !== 'rgba(0, 0, 0, 0)') ?? 'white',
+        // fills the space beside the stretched panel: the colour that shows behind it, so the nearest background
+        // around the panel (LinkedIn puts its columns on a white container over a beige page), else the page's
+        bg: (() => { for (let n = best.parentElement; n; n = n.parentElement) { const c = getComputedStyle(n).backgroundColor; if (!/rgba\(\d+, \d+, \d+, 0\)|transparent/.test(c)) return c; } return 'white'; })(),
       };
     } else {
       // a big frame from another site can't be scrolled from here
@@ -213,8 +214,10 @@ async function scrollAndSettle(y, i, last, imageWait) {
     return [...node.children, ...(node.shadowRoot?.children ?? [])].flatMap(child => pieces(child, depth + 1));
   };
   window.__gsRevealed ??= 0;
+  const present = (window.__gsPresent ??= new WeakSet()); // everything on the page at the first screen
   // re-checked on every slice: many headers only turn fixed after the page scrolls, and content appears late
   for (const node of document.querySelectorAll('body *')) {
+    if (i === 0) present.add(node);
     const s = getComputedStyle(node);
     if (s.position === 'sticky') {
       // stops following the scroll (same space in the layout, so nothing moves). On the first screen, where the page
@@ -226,6 +229,10 @@ async function scrollAndSettle(y, i, last, imageWait) {
         const dy = seen.top - node.getBoundingClientRect().top;
         if (Math.abs(dy) > 1) set(node, 'top', `${dy}px`);
       }
+      // A pinned bar the site adds only once the page scrolls (LinkedIn's compact job header), placed above what's on
+      // screen, just pushes the page down and leaves a gap between screens: leave it out. A header that only turns
+      // pinned after scrolling was already on the page at the first screen, so it stays.
+      if (i > 0 && !present.has(node) && node.getBoundingClientRect().bottom <= (panel ? panel.getBoundingClientRect().top : 0) + 1) set(node, 'display', 'none');
     } else if (s.position === 'fixed') {
       for (const piece of pieces(node)) {
         if (atBottom(piece)) { if (last) unhide(piece); else conceal(piece); }
@@ -279,7 +286,7 @@ function restore(x, y, panelTop) {
   for (const video of window.__gsVideos ?? []) video.play().catch(() => {});
   for (const a of window.__gsAnims ?? []) a.play();
   window.__gsPanel?.scrollTo({ top: panelTop, behavior: 'instant' });
-  for (const key of ['__gsSaved', '__fpsBars', '__gsLazy', '__gsVideos', '__gsAnims', '__gsRevealed', '__gsPanel', '__gsPinned', '__gsOverlays', '__gsBars']) delete window[key];
+  for (const key of ['__gsSaved', '__fpsBars', '__gsLazy', '__gsVideos', '__gsAnims', '__gsRevealed', '__gsPanel', '__gsPinned', '__gsOverlays', '__gsBars', '__gsPresent']) delete window[key];
   scrollTo({ left: x, top: y, behavior: 'instant' });
 }
 

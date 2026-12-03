@@ -1,0 +1,14 @@
+<!doctype html><!-- Expect: like a LinkedIn job page: no blank strip in the details column, cards 0-19 all present in order, and no dark "compact header" bar anywhere (the site only adds it while the column is scrolled). -->
+<html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box} html,body{margin:0;height:100%;overflow:hidden;font:16px/1.5 system-ui,sans-serif;color:#222;background:#f3f2ef}
+.app{display:grid;grid-template-columns:320px 1fr;gap:16px;height:100vh;padding:16px} .list{background:#fff;overflow-y:auto;padding:12px}
+.details{overflow-y:auto;background:#fff} .card{margin:16px;padding:16px;border:1px solid #ddd;border-radius:8px}
+.compact{position:sticky;top:0;height:65px;margin-bottom:32px;background:#333;color:#fff;padding:20px;z-index:2}
+</style></head><body><div class="app"><div class="list" id="l"></div><div class="details" id="d"><div id="c"></div></div></div>
+<script>for(let i=0;i<30;i++)l.insertAdjacentHTML('beforeend',`<p>Job ${i}</p>`);
+for(let i=0;i<20;i++)c.insertAdjacentHTML('beforeend',`<div class="card"><b>Card ${i}</b><br>Details of the job, line one.<br>Line two of card ${i}.</div>`);
+// like LinkedIn: a compact header is inserted at the top of the column while it is scrolled, and removed at the top
+d.addEventListener('scroll', () => { const bar = d.querySelector('.compact');
+  if (d.scrollTop > 0 && !bar) d.insertAdjacentHTML('afterbegin', '<div class="compact">Compact header: Job title · Save · Apply</div>');
+  if (d.scrollTop === 0 && bar) bar.remove(); });
+</script></body></html>

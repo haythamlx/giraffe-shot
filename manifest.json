@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Giraffe Shot: Full Page Screenshot & Editor",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Full page screenshot in one click. Works on long ChatGPT, Claude and Gemini chats. Crop, annotate, blur, save as PNG, JPG or PDF.",
   "permissions": ["activeTab", "scripting"],
   "background": { "service_worker": "background.js", "type": "module" },

@@ -1,0 +1,9 @@
+<!doctype html><!-- Expect: like LinkedIn: a white app area on a beige page; below the job list (left), the space is white like the area around the columns, not beige. -->
+<html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box} html,body{margin:0;height:100%;overflow:hidden;font:16px/1.5 system-ui,sans-serif;color:#222} body{background:#f4f2ee}
+.app{display:grid;grid-template-columns:320px 1fr;gap:16px;height:100vh;padding:16px 40px;background:#fff}
+.list{overflow-y:auto;border:1px solid #ddd;padding:12px} .details{overflow-y:auto;border:1px solid #ddd}
+.card{margin:16px;padding:16px;border:1px solid #ddd;border-radius:8px}
+</style></head><body><div class="app"><div class="list" id="l"></div><div class="details"><div id="c"></div></div></div>
+<script>for(let i=0;i<30;i++)l.insertAdjacentHTML('beforeend',`<p>Job ${i}</p>`);
+for(let i=0;i<20;i++)c.insertAdjacentHTML('beforeend',`<div class="card"><b>Card ${i}</b><br>Details of the job.</div>`);</script></body></html>
